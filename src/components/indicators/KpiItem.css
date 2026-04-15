@@ -1,0 +1,156 @@
+/* ===== KPI Item (dentro de AS Card) ===== */
+.kpi-item {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.2s ease;
+}
+
+.kpi-item:last-child {
+  border-bottom: none;
+}
+
+.kpi-item-label {
+  font-size: 0.8rem;
+  color: #9ca3af;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 0.25rem;
+}
+
+.kpi-item-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+  line-height: 1.4;
+  word-break: break-word;
+  font-family: "Courier New", monospace;
+}
+
+/* ===== Margin Status Styles ===== */
+
+/* Excelente (> 0.35) - Verde forte */
+.kpi-item.margin-status-excelente {
+  background-color: #dcfce7;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  border-left: 3px solid #22c55e;
+}
+
+.kpi-item.margin-status-excelente .kpi-item-label {
+  color: #166534;
+}
+
+.kpi-item.margin-status-excelente .kpi-item-value {
+  color: #15803d;
+}
+
+/* Muito Bom (0.3 - 0.35) - Verde claro */
+.kpi-item.margin-status-muito-bom {
+  background-color: #e0f2fe;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  border-left: 3px solid #0ea5e9;
+}
+
+.kpi-item.margin-status-muito-bom .kpi-item-label {
+  color: #0c4a6e;
+}
+
+.kpi-item.margin-status-muito-bom .kpi-item-value {
+  color: #0369a1;
+}
+
+/* Atenção (0.2 - 0.3) - Amarelo */
+.kpi-item.margin-status-atenção {
+  background-color: #fef3c7;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  border-left: 3px solid #f59e0b;
+}
+
+.kpi-item.margin-status-atenção .kpi-item-label {
+  color: #7c2d12;
+}
+
+.kpi-item.margin-status-atenção .kpi-item-value {
+  color: #92400e;
+}
+
+/* Alerta (0.1 - 0.2) - Rosa claro */
+.kpi-item.margin-status-alerta {
+  background-color: #fbcfe8;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  border-left: 3px solid #ec4899;
+}
+
+.kpi-item.margin-status-alerta .kpi-item-label {
+  color: #831843;
+}
+
+.kpi-item.margin-status-alerta .kpi-item-value {
+  color: #9f1239;
+}
+
+/* Crítico (< 0.1) - Vermelho forte */
+.kpi-item.margin-status-critico {
+  background-color: #fee2e2;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  border-left: 3px solid #ef4444;
+}
+
+.kpi-item.margin-status-critico .kpi-item-label {
+  color: #7f1d1d;
+}
+
+.kpi-item.margin-status-critico .kpi-item-value {
+  color: #991b1b;
+}
+
+/* ===== Responsiveness ===== */
+@media (max-width: 768px) {
+  .kpi-item {
+    padding: 0.5rem 0;
+  }
+
+  .kpi-item.margin-status-excelente,
+  .kpi-item.margin-status-muito-bom,
+  .kpi-item.margin-status-atenção,
+  .kpi-item.margin-status-alerta,
+  .kpi-item.margin-status-critico {
+    padding: 0.6rem;
+  }
+
+  .kpi-item-label {
+    font-size: 0.75rem;
+  }
+
+  .kpi-item-value {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-item {
+    padding: 0.4rem 0;
+  }
+
+  .kpi-item.margin-status-excelente,
+  .kpi-item.margin-status-muito-bom,
+  .kpi-item.margin-status-atenção,
+  .kpi-item.margin-status-alerta,
+  .kpi-item.margin-status-critico {
+    padding: 0.5rem;
+    border-left-width: 2px;
+  }
+
+  .kpi-item-label {
+    font-size: 0.7rem;
+  }
+
+  .kpi-item-value {
+    font-size: 0.85rem;
+  }
+}

@@ -1,0 +1,64 @@
+/* ===== Indicators Tab Specific Styles ===== */
+
+.indicators-tab {
+}
+
+.indicators-content {
+}
+
+.indicators-empty-state,
+.search-no-results {
+  background: var(--bg-white);
+  border-radius: 8px;
+  border: 2px dashed var(--border-color);
+  padding: 4rem 2rem;
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.indicators-empty-state .empty-state-content,
+.search-no-results .empty-state-content {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.empty-icon {
+  display: block;
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.8;
+}
+
+.empty-state-content h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.empty-state-content p {
+  margin: 0.5rem 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+/* ===== Responsiveness ===== */
+@media (max-width: 768px) {
+  .indicators-empty-state,
+  .search-no-results {
+    padding: 2rem 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .indicators-empty-state,
+  .search-no-results {
+    padding: 1.5rem 1rem;
+  }
+
+  .indicators-empty-state .empty-icon,
+  .search-no-results .empty-icon {
+    font-size: 2.5rem;
+  }
+}
+

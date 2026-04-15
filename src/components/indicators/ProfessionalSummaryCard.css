@@ -1,0 +1,115 @@
+/* ===== Professional Summary Card ===== */
+.professional-summary-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.professional-summary-card:hover {
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.12);
+  border-color: var(--primary-color);
+}
+
+/* ===== Card Header ===== */
+.professional-card-header {
+  background: linear-gradient(135deg, #f5f7ff 0%, #faf8ff 100%);
+  border-bottom: 1px solid var(--border-color);
+  padding: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.professional-card-title {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+}
+
+.professional-card-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* ===== Card Body - KPI Grid ===== */
+.professional-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0;
+  padding: 1.5rem;
+}
+
+.professional-kpi-grid > div {
+  padding: 0.75rem 1rem;
+  border-right: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.professional-kpi-grid > div:nth-child(3n) {
+  border-right: none;
+}
+
+.professional-kpi-grid > div:nth-last-child(-n + 3) {
+  border-bottom: none;
+}
+
+/* ===== Responsiveness ===== */
+@media (max-width: 1200px) {
+  .professional-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .professional-card-header {
+    padding: 1.25rem;
+  }
+
+  .professional-card-title {
+    font-size: 1.1rem;
+  }
+
+  .professional-kpi-grid {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+
+  .professional-kpi-grid > div {
+    padding: 0.5rem 0.75rem;
+    border-right: none;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .professional-kpi-grid > div:last-child {
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .professional-card-header {
+    padding: 1rem;
+  }
+
+  .professional-card-title {
+    font-size: 1rem;
+  }
+
+  .professional-card-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .professional-kpi-grid {
+    padding: 0.75rem;
+  }
+
+  .professional-kpi-grid > div {
+    padding: 0.4rem 0.5rem;
+  }
+}
