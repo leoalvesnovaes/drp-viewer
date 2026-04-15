@@ -4,13 +4,14 @@ import type { DRPDisplayRow, DRPSummary } from "./types/drp";
 import { PageHeader } from "./components/PageHeader";
 import { TabNavigation } from "./components/TabNavigation";
 import { ImportTab } from "./components/ImportTab";
-import { IndicatorsTab } from "./components/IndicatorsTab";
+import { ConsolidatedIndicatorsTab } from "./components/ConsolidatedIndicatorsTab";
+import { ASIndicatorsTab } from "./components/ASIndicatorsTab";
 import { ASDetailsPage } from "./components/ASDetailsPage";
 import { DataDisplay } from "./components/DataDisplay";
 import { processCSV, generateSummary } from "./utils/csvProcessor";
 import "./App.css";
 
-type TabId = "import" | "indicators";
+type TabId = "import" | "consolidated" | "as";
 
 function App() {
   const [activeTab, setActiveTab] = useState<TabId>("import");
@@ -23,8 +24,10 @@ function App() {
 
   // Sync activeTab with current route
   useEffect(() => {
-    if (location.pathname.startsWith("/indicadores")) {
-      setActiveTab("indicators");
+    if (location.pathname.startsWith("/indicadores-consolidados")) {
+      setActiveTab("consolidated");
+    } else if (location.pathname.startsWith("/indicadores")) {
+      setActiveTab("as");
     } else {
       setActiveTab("import");
     }
@@ -63,13 +66,16 @@ function App() {
 
   const tabs = [
     { id: "import" as const, label: "Importação", icon: "📥" },
-    { id: "indicators" as const, label: "Indicadores", icon: "📊" },
+    { id: "consolidated" as const, label: "Indicadores Consolidados", icon: "📊" },
+    { id: "as" as const, label: "Indicadores AS", icon: "📈" },
   ];
 
   const handleTabChange = (tabId: string) => {
     if (tabId === "import") {
       navigate("/import");
-    } else if (tabId === "indicators") {
+    } else if (tabId === "consolidated") {
+      navigate("/indicadores-consolidados");
+    } else if (tabId === "as") {
       navigate("/indicadores");
     }
   };
@@ -104,8 +110,12 @@ function App() {
                 }
               />
               <Route
+                path="/indicadores-consolidados"
+                element={<ConsolidatedIndicatorsTab hasData={data.length > 0} data={data} />}
+              />
+              <Route
                 path="/indicadores/*"
-                element={<IndicatorsTab hasData={data.length > 0} data={data} />}
+                element={<ASIndicatorsTab hasData={data.length > 0} data={data} />}
               />
               <Route
                 path="/indicadores/as/:asId"

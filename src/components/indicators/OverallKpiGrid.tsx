@@ -6,25 +6,29 @@ interface OverallKpiGridProps {
   kpis: KpiValue[];
   totalRecords: number;
   uniqueAsCount: number;
+  title?: string;
+  subtitle?: string;
 }
 
 export function OverallKpiGrid({
   kpis,
   totalRecords,
   uniqueAsCount,
+  title = "📊 KPIs Consolidados da Operação",
+  subtitle,
 }: OverallKpiGridProps) {
-  const descriptionText =
+  const defaultSubtitle =
     uniqueAsCount === 1
-      ? `1 Autorização de Serviço`
-      : `${uniqueAsCount} Autorizações de Serviço`;
+      ? `1 AS (${totalRecords} registros)`
+      : `${uniqueAsCount} ASs (${totalRecords} registros)`;
 
   return (
     <section className="overall-kpi-section">
       <div className="overall-kpi-header">
         <div className="overall-kpi-title-group">
-          <h3 className="overall-kpi-title">📊 KPIs Consolidados da Operação</h3>
+          <h3 className="overall-kpi-title">{title}</h3>
           <p className="overall-kpi-subtitle">
-            Visão geral de todas as {descriptionText} ({totalRecords} registros)
+            {subtitle || defaultSubtitle}
           </p>
         </div>
       </div>

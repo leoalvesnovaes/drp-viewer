@@ -40,6 +40,10 @@
   line-height: 1.2;
   word-break: break-word;
   font-family: "Courier New", monospace;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  max-width: 100%;
+  white-space: normal;
 }
 
 /* ===== Margin Status Styles ===== */
