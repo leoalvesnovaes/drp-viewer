@@ -7,6 +7,8 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
   cursor: pointer;
+  display: flex;
+  flex-direction: column;
 }
 
 .as-summary-card:hover {
@@ -23,7 +25,7 @@
 /* ===== Card Header ===== */
 .as-card-header {
   background: linear-gradient(135deg, #f0f4ff 0%, #faf8ff 100%);
-  border-bottom: 2px solid var(--border-color);
+  border-bottom: 1px solid #e5e7eb;
   padding: 1.5rem;
   display: flex;
   justify-content: space-between;
@@ -45,32 +47,71 @@
   font-weight: 500;
 }
 
-/* ===== Card Body - KPI Grid ===== */
-.as-kpi-grid {
+/* ===== Card Body - KPI Table ===== */
+.as-kpi-table {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
   padding: 1.5rem;
 }
 
-.as-kpi-grid > div {
-  padding: 0.75rem 1rem;
-  border-right: 1px solid #f0f0f0;
-  border-bottom: 1px solid #f0f0f0;
+.as-kpi-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
 }
 
-.as-kpi-grid > div:nth-child(3n) {
-  border-right: none;
+.as-kpi-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #eef2ff;
 }
 
-.as-kpi-grid > div:nth-last-child(-n + 3) {
+.as-kpi-row:last-child {
   border-bottom: none;
+}
+
+.as-kpi-label {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.as-kpi-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.as-kpi-row.margin-status-excelente {
+  background-color: rgba(34, 197, 94, 0.08);
+}
+
+.as-kpi-row.margin-status-muito-bom {
+  background-color: rgba(14, 165, 233, 0.08);
+}
+
+.as-kpi-row.margin-status-atenção {
+  background-color: rgba(245, 158, 11, 0.08);
+}
+
+.as-kpi-row.margin-status-alerta {
+  background-color: rgba(236, 72, 153, 0.08);
+}
+
+.as-kpi-row.margin-status-critico {
+  background-color: rgba(239, 68, 68, 0.08);
 }
 
 /* ===== Responsiveness ===== */
 @media (max-width: 1200px) {
-  .as-kpi-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .as-kpi-table {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -83,19 +124,9 @@
     font-size: 1.3rem;
   }
 
-  .as-kpi-grid {
+  .as-kpi-table {
     grid-template-columns: 1fr;
     padding: 1rem;
-  }
-
-  .as-kpi-grid > div {
-    padding: 0.5rem 0.75rem;
-    border-right: none;
-    border-bottom: 1px solid #f0f0f0;
-  }
-
-  .as-kpi-grid > div:last-child {
-    border-bottom: none;
   }
 }
 
@@ -112,11 +143,11 @@
     font-size: 0.8rem;
   }
 
-  .as-kpi-grid {
+  .as-kpi-table {
     padding: 0.75rem;
   }
 
-  .as-kpi-grid > div {
-    padding: 0.4rem 0.5rem;
+  .as-kpi-row {
+    padding: 0.6rem 0;
   }
 }

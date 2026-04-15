@@ -416,16 +416,56 @@ export const DRP_COLUMN_DEFINITIONS: readonly DRPColumnDefinition[] = [
 ] as const;
 
 /**
- * Mapa rápido: originalLabel → normalizedKey
- * Gerado a partir de DRP_COLUMN_DEFINITIONS para evitar duplicação
+ * Array de aliases para novos nomes simplificados sem caracteres especiais
+ * Estes apontam para as mesmas normalizedKeys dos nomes antigos
+ * Permite compatibilidade com CSVs renomeados manualmente
+ * 
+ * NOVOS NOMES (sem encoding corrompido, sem acentos):
+ * - "HORAS UTEIS" → horasUteis (antigo: "HORAS éTEIS")
+ * - "REMUNERACAO1" → remuneracao1 (antigo: "REMUNERA€ÇO")
+ * - "REMUNERACAO2" → remuneracao2 (antigo: "REMUNERA€ÇO.1")
+ * - "CUSTOHORAUNITARIO" → custoHoraUnitario (antigo: "CUSTO HORA UNITµRIO")
  */
-export const DRP_COLUMN_MAPPING = DRP_COLUMN_DEFINITIONS.reduce(
-  (acc, def) => {
-    acc[def.originalLabel] = def.normalizedKey;
-    return acc;
+export const DRP_COLUMN_ALIASES: readonly { originalLabel: string; normalizedKey: keyof import("../types/drp").DRPNormalizedRow }[] = [
+  {
+    originalLabel: "HORAS UTEIS",
+    normalizedKey: "horasUteis",
   },
-  {} as Record<string, keyof import("../types/drp").DRPNormalizedRow>
-);
+  {
+    originalLabel: "REMUNERACAO1",
+    normalizedKey: "remuneracao1",
+  },
+  {
+    originalLabel: "REMUNERACAO2",
+    normalizedKey: "remuneracao2",
+  },
+  {
+    originalLabel: "CUSTOHORAUNITARIO",
+    normalizedKey: "custoHoraUnitario",
+  },
+] as const;
+
+/**
+ * Mapa rápido: originalLabel → normalizedKey
+ * INCLUI ALIASES de nomes novos simplificados
+ * Gerado a partir de DRP_COLUMN_DEFINITIONS + DRP_COLUMN_ALIASES para evitar duplicação
+ */
+export const DRP_COLUMN_MAPPING = (() => {
+  const map = DRP_COLUMN_DEFINITIONS.reduce(
+    (acc, def) => {
+      acc[def.originalLabel] = def.normalizedKey;
+      return acc;
+    },
+    {} as Record<string, keyof import("../types/drp").DRPNormalizedRow>
+  );
+  
+  // Adiciona aliases dos novos nomes simplificados
+  DRP_COLUMN_ALIASES.forEach((alias) => {
+    map[alias.originalLabel] = alias.normalizedKey;
+  });
+  
+  return map;
+})();
 
 /**
  * Gera mapa de nomes normalizados para labels amigáveis a partir de DRP_COLUMN_DEFINITIONS
@@ -581,12 +621,22 @@ export function getFinancialFields(): (keyof import("../types/drp").DRPNormalize
 
 /**
  * Mapa reverso: originalLabel → normalizedKey
- * Gerado a partir de DRP_COLUMN_DEFINITIONS para auditoria/debug
+ * INCLUI ALIASES
+ * Gerado a partir de DRP_COLUMN_DEFINITIONS + DRP_COLUMN_ALIASES para auditoria/debug
  */
-export const DRP_ORIGINAL_TO_NORMALIZED = DRP_COLUMN_DEFINITIONS.reduce(
-  (acc, def) => {
-    acc[def.originalLabel] = def.normalizedKey;
-    return acc;
-  },
-  {} as Record<string, keyof import("../types/drp").DRPNormalizedRow>
-);
+export const DRP_ORIGINAL_TO_NORMALIZED = (() => {
+  const map = DRP_COLUMN_DEFINITIONS.reduce(
+    (acc, def) => {
+      acc[def.originalLabel] = def.normalizedKey;
+      return acc;
+    },
+    {} as Record<string, keyof import("../types/drp").DRPNormalizedRow>
+  );
+  
+  // Adiciona aliases dos novos nomes simplificados
+  DRP_COLUMN_ALIASES.forEach((alias) => {
+    map[alias.originalLabel] = alias.normalizedKey;
+  });
+  
+  return map;
+})();

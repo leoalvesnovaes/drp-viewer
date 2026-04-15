@@ -1,6 +1,29 @@
 import type { KpiValue } from "../../utils/kpiCalculations";
-import { KpiItem } from "./KpiItem";
+import { getMarginStatus, isMarginMetric } from "../../utils/marginStatus";
 import "./ASSummaryCard.css";
+
+const KPI_ORDER = [
+  "fte",
+  "tipociclo",
+  "ipindiv",
+  "horasdesenv",
+  "horasconcluld",
+  "horasuteis",
+  "horasreal",
+  "horas",
+  "remuneracao1",
+  "remuneracao2",
+  "custohoraunitario",
+  "custohoratotal",
+  "valortotalimpostos",
+  "receitaliquidatotal",
+  "valortotalrendabrutareal",
+  "valortotalrendaliquidareal",
+  "valortotalresultadobruto",
+  "resultadobrutoproposta",
+  "margembruta",
+  "margembrutatreal",
+] as const;
 
 interface ASSummaryCardProps {
   as: string;
@@ -15,6 +38,13 @@ export function ASSummaryCard({
   kpis,
   onClick,
 }: ASSummaryCardProps) {
+  const orderedKpis = KPI_ORDER.map((id) =>
+    kpis.find((kpi) => kpi.id === id)
+  ).filter((kpi): kpi is KpiValue => Boolean(kpi));
+
+  const firstColumn = orderedKpis.slice(0, 10);
+  const secondColumn = orderedKpis.slice(10);
+
   return (
     <div
       className="as-summary-card"
@@ -36,17 +66,37 @@ export function ASSummaryCard({
         </div>
       </div>
 
-      {/* Card Body - KPI Grid */}
-      <div className="as-kpi-grid">
-        {kpis.map((kpi) => (
-          <KpiItem
-            key={kpi.id}
-            label={kpi.title}
-            value={kpi.formatted}
-            kpiId={kpi.id}
-            rawValue={typeof kpi.value === "number" ? kpi.value : null}
-          />
-        ))}
+      {/* Card Body - KPI Table */}
+      <div className="as-kpi-table">
+        <div className="as-kpi-column">
+          {firstColumn.map((kpi) => {
+            const rowClass = isMarginMetric(kpi.id)
+              ? getMarginStatus(typeof kpi.value === "number" ? kpi.value : null).className
+              : "";
+
+            return (
+              <div key={kpi.id} className={`as-kpi-row ${rowClass}`}>
+                <span className="as-kpi-label">{kpi.title}</span>
+                <span className="as-kpi-value">{kpi.formatted}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="as-kpi-column">
+          {secondColumn.map((kpi) => {
+            const rowClass = isMarginMetric(kpi.id)
+              ? getMarginStatus(typeof kpi.value === "number" ? kpi.value : null).className
+              : "";
+
+            return (
+              <div key={kpi.id} className={`as-kpi-row ${rowClass}`}>
+                <span className="as-kpi-label">{kpi.title}</span>
+                <span className="as-kpi-value">{kpi.formatted}</span>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
