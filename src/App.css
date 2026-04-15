@@ -287,7 +287,7 @@ body {
 
 .empty-hint {
   font-size: 0.85rem;
-  color: #9ca3af;
+  color: var(--text-tertiary);
   font-style: italic;
 }
 
@@ -526,9 +526,18 @@ body {
 }
 
 /* ===== Footer ===== */
+.file-name {
+  max-width: 400px;
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
 .app-footer {
   background: var(--text-primary);
-  color: #9ca3af;
+  color: var(--text-tertiary);
   text-align: center;
   padding: 2rem 1rem;
   font-size: 0.9rem;

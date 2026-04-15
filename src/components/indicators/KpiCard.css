@@ -19,12 +19,12 @@
 .kpi-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 8px 16px rgba(102, 126, 234, 0.12);
-  border-color: #667eea;
+  border-color: var(--primary-color);
 }
 
 .kpi-card-label {
   font-size: 0.85rem;
-  color: #6b7280;
+  color: var(--text-secondary);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.6px;
@@ -36,7 +36,7 @@
 .kpi-card-value {
   font-size: 1.75rem;
   font-weight: 800;
-  color: #667eea;
+  color: var(--primary-color);
   line-height: 1.2;
   word-break: break-word;
   font-family: "Courier New", monospace;

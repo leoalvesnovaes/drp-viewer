@@ -43,6 +43,8 @@ export function ASSummaryCard({
             key={kpi.id}
             label={kpi.title}
             value={kpi.formatted}
+            kpiId={kpi.id}
+            rawValue={typeof kpi.value === "number" ? kpi.value : null}
           />
         ))}
       </div>

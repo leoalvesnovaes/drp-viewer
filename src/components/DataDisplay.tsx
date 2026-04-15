@@ -17,7 +17,7 @@ export function DataDisplay({ data, fileName }: DataDisplayProps) {
         <h2>📋 Dados Importados</h2>
         {fileName && (
           <p className="section-subtitle">
-            {data.length} registros do arquivo: <strong>{fileName}</strong>
+            {data.length} registros do arquivo: <strong className="file-name">{fileName}</strong>
           </p>
         )}
       </div>
