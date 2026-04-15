@@ -415,3 +415,16 @@ export function calculateKpisByProfessional(
 
   return results;
 }
+
+/**
+ * Calcula KPIs consolidados para TODAS as linhas de dados
+ * Retorna um objeto único com todos os KPIs agregados
+ */
+export function calculateConsolidatedKpis(data: DRPDisplayRow[]): KpiValue[] {
+  if (data.length === 0) {
+    return [];
+  }
+
+  const kpis = calculateKpisForRows(data);
+  return Array.from(kpis.values());
+}

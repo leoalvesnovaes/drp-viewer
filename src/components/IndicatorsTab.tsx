@@ -3,7 +3,12 @@ import { useNavigate } from "react-router-dom";
 import type { DRPDisplayRow } from "../types/drp";
 import { IndicatorsSearchBar } from "./indicators/IndicatorsSearchBar";
 import { IndicatorsGrid } from "./indicators/IndicatorsGrid";
-import { calculateAllKpis, groupRowsByAS } from "../utils/kpiCalculations";
+import { OverallKpiGrid } from "./indicators/OverallKpiGrid";
+import {
+  calculateAllKpis,
+  calculateConsolidatedKpis,
+  groupRowsByAS,
+} from "../utils/kpiCalculations";
 import "./indicators/IndicatorsTab.css";
 
 interface IndicatorsTabProps {
@@ -14,6 +19,14 @@ interface IndicatorsTabProps {
 export function IndicatorsTab({ hasData, data }: IndicatorsTabProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
+
+  // Calcula KPIs consolidados de TODAS as AS (não é filtrado pela busca)
+  const consolidatedKpis = useMemo(() => {
+    if (!hasData || data.length === 0) {
+      return [];
+    }
+    return calculateConsolidatedKpis(data);
+  }, [data, hasData]);
 
   // Calcula todos os KPIs para todas as AS
   const allAsKpis = useMemo(() => {
@@ -36,7 +49,7 @@ export function IndicatorsTab({ hasData, data }: IndicatorsTabProps) {
     return counts;
   }, [data, hasData]);
 
-  // Filtra KPIs por busca
+  // Filtra KPIs por busca (apenas os cards individuais)
   const filteredAsKpis = useMemo(() => {
     if (!searchQuery.trim()) {
       return allAsKpis;
@@ -76,12 +89,21 @@ export function IndicatorsTab({ hasData, data }: IndicatorsTabProps) {
             </p>
           </div>
 
+          {/* 1. Seção de KPIs Consolidados */}
+          <OverallKpiGrid
+            kpis={consolidatedKpis}
+            totalRecords={data.length}
+            uniqueAsCount={allAsKpis.length}
+          />
+
+          {/* 2. Barra de Pesquisa para filtrar cards individuais */}
           <IndicatorsSearchBar
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             totalResults={filteredAsKpis.length}
           />
 
+          {/* 3. Grid com cards individuais de AS (filtrado pela busca) */}
           {filteredAsKpis.length > 0 ? (
             <IndicatorsGrid
               allAskpis={filteredAsKpis}

@@ -1,9 +1,11 @@
 /* ===== Indicators Tab Specific Styles ===== */
 
 .indicators-tab {
+  width: 100%;
 }
 
 .indicators-content {
+  width: 100%;
 }
 
 .indicators-empty-state,

@@ -42,6 +42,83 @@
   font-family: "Courier New", monospace;
 }
 
+/* ===== Margin Status Styles ===== */
+
+/* Excelente (> 0.35) - Verde forte */
+.kpi-card.margin-status-excelente {
+  background: linear-gradient(135deg, #dcfce7 0%, #ebf8f1 100%);
+  border: 2px solid #22c55e;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);
+}
+
+.kpi-card.margin-status-excelente .kpi-card-label {
+  color: #166534;
+}
+
+.kpi-card.margin-status-excelente .kpi-card-value {
+  color: #15803d;
+}
+
+/* Muito Bom (0.3 - 0.35) - Verde claro */
+.kpi-card.margin-status-muito-bom {
+  background: linear-gradient(135deg, #e0f2fe 0%, #ecf9ff 100%);
+  border: 2px solid #0ea5e9;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+}
+
+.kpi-card.margin-status-muito-bom .kpi-card-label {
+  color: #0c4a6e;
+}
+
+.kpi-card.margin-status-muito-bom .kpi-card-value {
+  color: #0369a1;
+}
+
+/* Atenção (0.2 - 0.3) - Amarelo */
+.kpi-card.margin-status-atenção {
+  background: linear-gradient(135deg, #fef3c7 0%, #fef9e7 100%);
+  border: 2px solid #f59e0b;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+}
+
+.kpi-card.margin-status-atenção .kpi-card-label {
+  color: #7c2d12;
+}
+
+.kpi-card.margin-status-atenção .kpi-card-value {
+  color: #92400e;
+}
+
+/* Alerta (0.1 - 0.2) - Rosa claro */
+.kpi-card.margin-status-alerta {
+  background: linear-gradient(135deg, #fbcfe8 0%, #fde4f1 100%);
+  border: 2px solid #ec4899;
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.15);
+}
+
+.kpi-card.margin-status-alerta .kpi-card-label {
+  color: #831843;
+}
+
+.kpi-card.margin-status-alerta .kpi-card-value {
+  color: #9f1239;
+}
+
+/* Crítico (< 0.1) - Vermelho forte */
+.kpi-card.margin-status-critico {
+  background: linear-gradient(135deg, #fee2e2 0%, #fef1f1 100%);
+  border: 2px solid #ef4444;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+}
+
+.kpi-card.margin-status-critico .kpi-card-label {
+  color: #7f1d1d;
+}
+
+.kpi-card.margin-status-critico .kpi-card-value {
+  color: #991b1b;
+}
+
 /* ===== Responsiveness ===== */
 @media (max-width: 768px) {
   .kpi-card {
