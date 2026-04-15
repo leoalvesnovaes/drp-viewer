@@ -1,0 +1,105 @@
+# Configuração Nginx para DRP Viewer SPA
+# 
+# Copiar este arquivo para /etc/nginx/sites-available/drp-viewer
+# Depois: sudo ln -s /etc/nginx/sites-available/drp-viewer /etc/nginx/sites-enabled/
+# Testar: sudo nginx -t
+# Recarregar: sudo systemctl reload nginx
+
+server {
+    listen 80;
+    listen [::]:80;
+    
+    # Substituir: seu-dominio.com pelo seu domínio real
+    server_name seu-dominio.com www.seu-dominio.com;
+    
+    # Redirecionar HTTP para HTTPS
+    # Descomente apenas se tiver certificado SSL (Let's Encrypt)
+    # return 301 https://$server_name$request_uri;
+
+    # Raiz da aplicação
+    # Substituir: seu-usuario pela pastebin do seu usuário
+    root /home/seu-usuario/web/drp-viewer;
+    
+    # Arquivo padrão
+    index index.html index.htm;
+
+    # ============== Assets Estáticos ==============
+    # Cache de longa duração para assets versionados
+    location ~* \.(?:css|js|svg|woff|woff2|ttf|eot|ico|map)$ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # Images - Cache de 1 mês
+    location ~* \.(?:jpg|jpeg|png|gif|webp)$ {
+        expires 1M;
+        add_header Cache-Control "public, must-revalidate";
+        try_files $uri =404;
+    }
+
+    # ============== SPA Fallback ==============
+    # Essencial para Single Page Application
+    # Qualquer rota que não corresponder a um arquivo é servida como index.html
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # ============== Segurança ==============
+    # Bloquear acesso a arquivos/pastas sensíveis
+    location ~ /\.git {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    location ~ /node_modules {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    # ============== Compressão ==============
+    gzip on;
+    gzip_types text/plain text/css text/javascript application/javascript application/json;
+    gzip_min_length 860;
+
+    # ============== Logs ==============
+    access_log /var/log/nginx/drp-viewer-access.log;
+    error_log /var/log/nginx/drp-viewer-error.log;
+}
+
+# ============== Configuração HTTPS ==============
+# Descomente após configurar Let's Encrypt com Certbot
+# Ele vai atualizar este arquivo automaticamente
+
+# server {
+#     listen 443 ssl http2;
+#     listen [::]:443 ssl http2;
+# 
+#     server_name seu-dominio.com www.seu-dominio.com;
+#     ssl_certificate /etc/letsencrypt/live/seu-dominio.com/fullchain.pem;
+#     ssl_certificate_key /etc/letsencrypt/live/seu-dominio.com/privkey.pem;
+# 
+#     root /home/seu-usuario/web/drp-viewer;
+#     index index.html index.htm;
+# 
+#     location ~* \.(?:css|js|svg|woff|woff2|ttf|eot|ico|map)$ {
+#         expires 1y;
+#         add_header Cache-Control "public, immutable";
+#         try_files $uri =404;
+#     }
+# 
+#     location / {
+#         try_files $uri $uri/ /index.html;
+#     }
+# 
+#     gzip on;
+#     gzip_types text/plain text/css text/javascript application/javascript application/json;
+# }
