@@ -1,5 +1,6 @@
 import type { KpiValue } from "../../utils/kpiCalculations";
 import { getMarginStatus, isMarginMetric } from "../../utils/marginStatus";
+import { KpiCalculationDetails } from "./KpiCalculationDetails";
 import "./ASSummaryCard.css";
 
 const KPI_ORDER = [
@@ -73,11 +74,18 @@ export function ASSummaryCard({
             const rowClass = isMarginMetric(kpi.id)
               ? getMarginStatus(typeof kpi.value === "number" ? kpi.value : null).className
               : "";
+            const hasCalculation = Boolean(kpi.calculation);
 
             return (
-              <div key={kpi.id} className={`as-kpi-row ${rowClass}`}>
+              <div
+                key={kpi.id}
+                className={`as-kpi-row ${rowClass} ${
+                  hasCalculation ? "has-calculation" : ""
+                }`}
+              >
                 <span className="as-kpi-label">{kpi.title}</span>
                 <span className="as-kpi-value">{kpi.formatted}</span>
+                <KpiCalculationDetails details={kpi.calculation} />
               </div>
             );
           })}
@@ -88,11 +96,18 @@ export function ASSummaryCard({
             const rowClass = isMarginMetric(kpi.id)
               ? getMarginStatus(typeof kpi.value === "number" ? kpi.value : null).className
               : "";
+            const hasCalculation = Boolean(kpi.calculation);
 
             return (
-              <div key={kpi.id} className={`as-kpi-row ${rowClass}`}>
+              <div
+                key={kpi.id}
+                className={`as-kpi-row ${rowClass} ${
+                  hasCalculation ? "has-calculation" : ""
+                }`}
+              >
                 <span className="as-kpi-label">{kpi.title}</span>
                 <span className="as-kpi-value">{kpi.formatted}</span>
+                <KpiCalculationDetails details={kpi.calculation} />
               </div>
             );
           })}

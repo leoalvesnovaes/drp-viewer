@@ -1,0 +1,28 @@
+profile: strict
+tools:
+  - codex
+toolTargets: {}
+workspace:
+  mode: single
+projects: {}
+skills:
+  - flow-explore
+  - flow-doc-workshop
+  - flow-initiative
+  - flow-plan
+  - flow-prd
+  - flow-techspec
+  - flow-tasks
+  - flow-validate-tasks
+  - flow-run-task
+  - flow-run
+  - flow-review
+  - flow-fix-review
+  - flow-verify
+  - flow-validation-plan
+  - flow-memory
+delivery: skills
+aliases: true
+defaultLanguage: pt-BR
+rules: {}
+context: ""

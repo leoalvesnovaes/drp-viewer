@@ -7,7 +7,7 @@
   text-align: center;
   transition: all 0.3s ease;
   cursor: default;
-  min-height: 140px;
+  min-height: 160px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -38,12 +38,12 @@
   font-weight: 800;
   color: var(--primary-color);
   line-height: 1.2;
-  word-break: break-word;
   font-family: "Courier New", monospace;
-  overflow-wrap: break-word;
-  hyphens: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   max-width: 100%;
-  white-space: normal;
+  text-align: center;
 }
 
 /* ===== Margin Status Styles ===== */
@@ -127,7 +127,7 @@
 @media (max-width: 768px) {
   .kpi-card {
     padding: 1rem;
-    min-height: 120px;
+    min-height: 140px;
   }
 
   .kpi-card-label {
@@ -142,7 +142,7 @@
 @media (max-width: 480px) {
   .kpi-card {
     padding: 0.75rem;
-    min-height: 100px;
+    min-height: 120px;
   }
 
   .kpi-card-label {
@@ -150,6 +150,6 @@
   }
 
   .kpi-card-value {
-    font-size: 1.1rem;
+    font-size: 1.2rem;
   }
 }

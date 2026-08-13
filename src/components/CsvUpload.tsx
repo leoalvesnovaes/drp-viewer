@@ -1,63 +1,101 @@
 /**
- * Componente para upload de CSV
+ * Componente para upload de CSV com suporte a arrastar e soltar
  */
 
 import { useRef, useState } from "react";
 
 interface CsvUploadProps {
-  onUpload: (content: string, fileName: string) => void;
+  onUpload: (files: Array<{ content: string; fileName: string }>) => void;
   disabled?: boolean;
+  multiple?: boolean;
+  title?: string;
+  description?: string;
+  hint?: string;
+  icon?: string;
+  onUploadError?: (message: string) => void;
 }
 
-export function CsvUpload({ onUpload, disabled = false }: CsvUploadProps) {
+export function CsvUpload({
+  onUpload,
+  disabled = false,
+  multiple = true,
+  title = "Selecione ou arraste seus CSVs aqui",
+  description = "Você pode enviar vários arquivos de uma vez",
+  hint = "Formatos suportados: CSV com separador ; (ponto-e-vírgula)",
+  icon = "📁",
+  onUploadError,
+}: CsvUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragActive, setDragActive] = useState(false);
 
-  const handleFile = (file: File) => {
-    if (!file.name.toLowerCase().endsWith(".csv")) {
-      alert("Por favor, selecione um arquivo CSV");
+  const reportError = (message: string) => {
+    if (onUploadError) {
+      onUploadError(message);
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const content = e.target?.result as string;
-      onUpload(content, file.name);
-    };
-    reader.onerror = () => {
-      alert("Erro ao ler arquivo");
-    };
-    reader.readAsText(file);
+    alert(message);
   };
 
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
+  const handleFiles = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+
+    const validFiles: Array<{ content: string; fileName: string }> = [];
+    let processedCount = 0;
+
+    Array.from(files).forEach((file) => {
+      if (!file.name.toLowerCase().endsWith(".csv")) {
+        reportError(`${file.name} não é um arquivo CSV válido`);
+        processedCount += 1;
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const content = event.target?.result as string;
+        validFiles.push({ content, fileName: file.name });
+        processedCount += 1;
+
+        if (processedCount === files.length && validFiles.length > 0) {
+          onUpload(validFiles);
+        }
+      };
+
+      reader.onerror = () => {
+        reportError(`Erro ao ler arquivo: ${file.name}`);
+        processedCount += 1;
+      };
+
+      reader.readAsText(file);
+    });
+  };
+
+  const handleDrag = (event: React.DragEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (event.type === "dragenter" || event.type === "dragover") {
       setDragActive(true);
-    } else if (e.type === "dragleave") {
+      return;
+    }
+
+    if (event.type === "dragleave") {
       setDragActive(false);
     }
   };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleDrop = (event: React.DragEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
     setDragActive(false);
 
     if (disabled) return;
 
-    const files = e.dataTransfer?.files;
-    if (files && files.length > 0) {
-      handleFile(files[0]);
-    }
+    handleFiles(event.dataTransfer?.files ?? null);
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.currentTarget.files;
-    if (files && files.length > 0) {
-      handleFile(files[0]);
-    }
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    handleFiles(event.currentTarget.files);
   };
 
   const handleClick = () => {
@@ -78,11 +116,20 @@ export function CsvUpload({ onUpload, disabled = false }: CsvUploadProps) {
         role="button"
         tabIndex={disabled ? -1 : 0}
       >
-        <input ref={fileInputRef} type="file" accept=".csv" onChange={handleInputChange} style={{ display: "none" }} disabled={disabled} />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".csv"
+          onChange={handleInputChange}
+          style={{ display: "none" }}
+          disabled={disabled}
+          multiple={multiple}
+        />
 
-        <div className="upload-icon">📁</div>
-        <h3>Selecione ou arraste seu CSV aqui</h3>
-        <p>Formatos suportados: CSV com separador ; (ponto-e-vírgula)</p>
+        <div className="upload-icon">{icon}</div>
+        <h3>{title}</h3>
+        <p>{description}</p>
+        <p className="upload-hint">{hint}</p>
       </div>
     </div>
   );

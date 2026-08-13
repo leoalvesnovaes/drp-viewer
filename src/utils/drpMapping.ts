@@ -428,6 +428,10 @@ export const DRP_COLUMN_DEFINITIONS: readonly DRPColumnDefinition[] = [
  */
 export const DRP_COLUMN_ALIASES: readonly { originalLabel: string; normalizedKey: keyof import("../types/drp").DRPNormalizedRow }[] = [
   {
+    originalLabel: "NOME SQUAD / TIME",
+    normalizedKey: "nomeSquadTime",
+  },
+  {
     originalLabel: "HORAS UTEIS",
     normalizedKey: "horasUteis",
   },

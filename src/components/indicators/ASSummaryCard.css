@@ -74,6 +74,10 @@
   border-bottom: none;
 }
 
+.as-kpi-row.has-calculation {
+  align-items: start;
+}
+
 .as-kpi-label {
   font-size: 0.9rem;
   color: var(--text-secondary);

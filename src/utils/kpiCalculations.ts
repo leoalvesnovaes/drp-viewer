@@ -8,17 +8,53 @@ export interface KpiDefinition {
   title: string;
   dataKey: keyof DRPDisplayRow;
   aggregationType: "sum" | "average" | "text";
-  format: "currency" | "percentage" | "number" | "text";
+  format: KpiValueFormat;
 }
 
 /**
  * Valor calculado de um KPI
  */
+export type KpiValueFormat = "currency" | "percentage" | "number" | "text";
+
+export type KpiCalculationKind = "sum" | "average" | "text" | "ratio";
+
+export type KpiMarginMode = "imported" | "calculated";
+
+export interface KpiCalculationOptions {
+  marginMode?: KpiMarginMode;
+}
+
+export interface KpiCalculationMetric {
+  label: string;
+  value: number | string | null;
+  format: KpiValueFormat;
+}
+
+export interface KpiCalculationStep {
+  id: string;
+  label: string;
+  fileName?: string;
+  recordCount?: number;
+  metrics: KpiCalculationMetric[];
+}
+
+export interface KpiCalculationDetails {
+  kind: KpiCalculationKind;
+  title: string;
+  formula: string;
+  resultLabel: string;
+  result: number | string | null;
+  resultFormat: KpiValueFormat;
+  steps: KpiCalculationStep[];
+  totals?: KpiCalculationMetric[];
+}
+
 export interface KpiValue {
   id: string;
   title: string;
   value: number | string | null;
   formatted: string;
+  calculation?: KpiCalculationDetails;
 }
 
 /**
@@ -176,6 +212,39 @@ export const KPI_DEFINITIONS: KpiDefinition[] = [
   },
 ];
 
+type MarginKpiId = "margembruta" | "margembrutatreal";
+
+const MARGIN_RATIO_CONFIGS: Record<
+  MarginKpiId,
+  {
+    formula: string;
+    numeratorKey: keyof DRPDisplayRow;
+    numeratorLabel: string;
+    denominatorKey: keyof DRPDisplayRow;
+    denominatorLabel: string;
+  }
+> = {
+  margembruta: {
+    formula: "(Resultado Bruto da Proposta / Receita Liquida Total) x 100",
+    numeratorKey: "resultadoBrutoProposta",
+    numeratorLabel: "Resultado Bruto da Proposta",
+    denominatorKey: "receitaLiquidaTotal",
+    denominatorLabel: "Receita Liquida Total",
+  },
+  margembrutatreal: {
+    formula:
+      "(Valor Total Resultado Bruto / Valor Total de Renda Liquida Real) x 100",
+    numeratorKey: "valorTotalResultadoBruto",
+    numeratorLabel: "Valor Total Resultado Bruto",
+    denominatorKey: "valorTotalRendaLiquidaReal",
+    denominatorLabel: "Valor Total de Renda Liquida Real",
+  },
+};
+
+function isMarginKpiId(kpiId: string): kpiId is MarginKpiId {
+  return kpiId === "margembruta" || kpiId === "margembrutatreal";
+}
+
 /**
  * Agrupa as linhas de dados por AS
  */
@@ -188,6 +257,23 @@ export function groupRowsByAS(data: DRPDisplayRow[]): Map<string, DRPDisplayRow[
       grouped.set(as, []);
     }
     grouped.get(as)!.push(row);
+  }
+
+  return grouped;
+}
+
+/**
+ * Agrupa as linhas de dados por Cargo (perfil)
+ */
+export function groupRowsByCargo(data: DRPDisplayRow[]): Map<string, DRPDisplayRow[]> {
+  const grouped = new Map<string, DRPDisplayRow[]>();
+
+  for (const row of data) {
+    const cargo = row.perfil || "Sem Cargo";
+    if (!grouped.has(cargo)) {
+      grouped.set(cargo, []);
+    }
+    grouped.get(cargo)!.push(row);
   }
 
   return grouped;
@@ -213,18 +299,16 @@ function calculateNumericKpi(
   values: (number | null)[],
   aggregationType: "sum" | "average"
 ): number | null {
-  const validValues = values.filter(
-    (v) => v !== null && v !== undefined && !isNaN(v as number)
-  ) as number[];
+  const validValues = getValidNumericValues(values);
 
   if (validValues.length === 0) {
     return null;
   }
 
   if (aggregationType === "sum") {
-    return validValues.reduce((acc, val) => acc + val, 0);
+    return sumValues(validValues);
   } else if (aggregationType === "average") {
-    return validValues.reduce((acc, val) => acc + val, 0) / validValues.length;
+    return sumValues(validValues) / validValues.length;
   }
 
   return null;
@@ -251,6 +335,266 @@ function getTextKpi(values: (string | null)[]): string | null {
   // Se há múltiplos valores, retorna uma contagem legível
   // Ex: "Tipo A, Tipo B (2 tipos)"
   return `${Array.from(unique).join(", ")} (${unique.size} tipos)`;
+}
+
+function getValidNumericValues(values: (number | null)[]): number[] {
+  return values.filter(
+    (value) =>
+      value !== null && value !== undefined && !Number.isNaN(value as number)
+  ) as number[];
+}
+
+function sumValues(values: number[]): number {
+  return values.reduce((acc, value) => acc + value, 0);
+}
+
+function getNumericRowValue(
+  row: DRPDisplayRow,
+  dataKey: keyof DRPDisplayRow
+): number | null {
+  const value = row[dataKey];
+  return typeof value === "number" && !Number.isNaN(value) ? value : null;
+}
+
+function sumRowsByKey(
+  rows: DRPDisplayRow[],
+  dataKey: keyof DRPDisplayRow
+): number {
+  return rows.reduce((total, row) => {
+    const value = getNumericRowValue(row, dataKey);
+    return total + (value ?? 0);
+  }, 0);
+}
+
+function createCalculatedMarginDetails(
+  definition: KpiDefinition,
+  rows: DRPDisplayRow[],
+  result: number | null
+): KpiCalculationDetails {
+  const config = MARGIN_RATIO_CONFIGS[definition.id as MarginKpiId];
+  const numerator = sumRowsByKey(rows, config.numeratorKey);
+  const denominator = sumRowsByKey(rows, config.denominatorKey);
+  const metrics: KpiCalculationMetric[] = [
+    {
+      label: "Registros filtrados",
+      value: rows.length,
+      format: "number",
+    },
+    {
+      label: config.numeratorLabel,
+      value: numerator,
+      format: "currency",
+    },
+    {
+      label: config.denominatorLabel,
+      value: denominator,
+      format: "currency",
+    },
+    {
+      label: "Resultado",
+      value: result,
+      format: "percentage",
+    },
+  ];
+
+  return {
+    kind: "ratio",
+    title: definition.title,
+    formula: config.formula,
+    resultLabel: "Resultado final",
+    result,
+    resultFormat: "percentage",
+    steps: [
+      {
+        id: `${definition.id}-margem-calculada`,
+        label: "Linhas filtradas",
+        recordCount: rows.length,
+        metrics,
+      },
+    ],
+    totals: metrics,
+  };
+}
+
+function createImportedMarginCalculationDetails(
+  definition: KpiDefinition,
+  values: (number | null)[],
+  result: number | null
+): KpiCalculationDetails {
+  const validValues = getValidNumericValues(values);
+  const total = sumValues(validValues);
+  const ignoredValues = values.length - validValues.length;
+  const hasMultipleValues = validValues.length > 1;
+  const importedValue = validValues.length > 0 ? total : null;
+  const metrics: KpiCalculationMetric[] = [
+    {
+      label: "Registros filtrados",
+      value: values.length,
+      format: "number",
+    },
+    {
+      label: "Valores importados",
+      value: validValues.length,
+      format: "number",
+    },
+    {
+      label: "Valores ignorados",
+      value: ignoredValues,
+      format: "number",
+    },
+    {
+      label: hasMultipleValues ? "Soma importada" : "Valor importado",
+      value: importedValue,
+      format: definition.format,
+    },
+    {
+      label: "Resultado",
+      value: result,
+      format: definition.format,
+    },
+  ];
+
+  return {
+    kind: hasMultipleValues ? "average" : "sum",
+    title: definition.title,
+    formula: hasMultipleValues
+      ? `Media dos valores importados no campo ${definition.title}`
+      : `Valor importado do arquivo no campo ${definition.title}`,
+    resultLabel: "Resultado final",
+    result,
+    resultFormat: definition.format,
+    steps: [
+      {
+        id: `${definition.id}-margem-importada`,
+        label: "Valor importado",
+        recordCount: values.length,
+        metrics,
+      },
+    ],
+    totals: metrics,
+  };
+}
+
+function calculateMarginKpi(
+  kpiId: MarginKpiId,
+  rows: DRPDisplayRow[]
+): number | null {
+  const config = MARGIN_RATIO_CONFIGS[kpiId];
+  const numerator = sumRowsByKey(rows, config.numeratorKey);
+  const denominator = sumRowsByKey(rows, config.denominatorKey);
+
+  return denominator !== 0 ? (numerator / denominator) * 100 : null;
+}
+
+function createNumericCalculationDetails(
+  definition: KpiDefinition,
+  values: (number | null)[],
+  result: number | null
+): KpiCalculationDetails {
+  const validValues = getValidNumericValues(values);
+  const total = sumValues(validValues);
+  const ignoredValues = values.length - validValues.length;
+  const isAverage = definition.aggregationType === "average";
+
+  const metrics: KpiCalculationMetric[] = [
+    {
+      label: "Registros filtrados",
+      value: values.length,
+      format: "number",
+    },
+    {
+      label: "Valores validos",
+      value: validValues.length,
+      format: "number",
+    },
+    {
+      label: "Valores ignorados",
+      value: ignoredValues,
+      format: "number",
+    },
+    {
+      label: isAverage ? "Soma usada" : "Valor usado",
+      value: total,
+      format: definition.format,
+    },
+    {
+      label: "Resultado",
+      value: result,
+      format: definition.format,
+    },
+  ];
+
+  return {
+    kind: definition.aggregationType,
+    title: definition.title,
+    formula: isAverage
+      ? `Soma dos valores validos de ${definition.title} / quantidade de valores validos`
+      : `Soma dos valores validos de ${definition.title}`,
+    resultLabel: "Resultado final",
+    result,
+    resultFormat: definition.format,
+    steps: [
+      {
+        id: `${definition.id}-linhas-filtradas`,
+        label: "Linhas filtradas",
+        recordCount: values.length,
+        metrics,
+      },
+    ],
+    totals: metrics,
+  };
+}
+
+function createTextCalculationDetails(
+  definition: KpiDefinition,
+  values: (string | null)[],
+  result: string | null
+): KpiCalculationDetails {
+  const validValues = values.filter(
+    (value) => value !== null && value !== undefined && value !== ""
+  ) as string[];
+  const distinctValues = Array.from(new Set(validValues));
+  const distinctText = distinctValues.length > 0 ? distinctValues.join(", ") : null;
+  const metrics: KpiCalculationMetric[] = [
+    {
+      label: "Registros filtrados",
+      value: values.length,
+      format: "number",
+    },
+    {
+      label: "Valores validos",
+      value: validValues.length,
+      format: "number",
+    },
+    {
+      label: "Valores distintos",
+      value: distinctText,
+      format: "text",
+    },
+    {
+      label: "Resultado",
+      value: result,
+      format: "text",
+    },
+  ];
+
+  return {
+    kind: "text",
+    title: definition.title,
+    formula: `Valores distintos encontrados em ${definition.title}`,
+    resultLabel: "Resultado final",
+    result,
+    resultFormat: "text",
+    steps: [
+      {
+        id: `${definition.id}-linhas-filtradas`,
+        label: "Linhas filtradas",
+        recordCount: values.length,
+        metrics,
+      },
+    ],
+    totals: metrics,
+  };
 }
 
 /**
@@ -297,14 +641,20 @@ export function formatKpiValue(value: number | string | null, format: string): s
  * Calcula todos os KPIs para um conjunto de linhas (geralmente uma AS)
  */
 export function calculateKpisForRows(
-  rows: DRPDisplayRow[]
+  rows: DRPDisplayRow[],
+  options: KpiCalculationOptions = {}
 ): Map<string, KpiValue> {
   const kpiValues = new Map<string, KpiValue>();
+  const marginMode = options.marginMode ?? "imported";
 
   for (const definition of KPI_DEFINITIONS) {
     let rawValue: number | string | null = null;
+    let calculation: KpiCalculationDetails | undefined;
 
-    if (definition.aggregationType === "text") {
+    if (isMarginKpiId(definition.id) && marginMode === "calculated") {
+      rawValue = calculateMarginKpi(definition.id, rows);
+      calculation = createCalculatedMarginDetails(definition, rows, rawValue);
+    } else if (definition.aggregationType === "text") {
       // Para campos textuais
       const values = rows
         .map((row) => {
@@ -312,6 +662,11 @@ export function calculateKpisForRows(
           return typeof val === "string" ? val : null;
         });
       rawValue = getTextKpi(values as (string | null)[]);
+      calculation = createTextCalculationDetails(
+        definition,
+        values as (string | null)[],
+        rawValue
+      );
     } else {
       // Para campos numéricos
       const values = rows.map((row) => {
@@ -322,6 +677,9 @@ export function calculateKpisForRows(
         values,
         definition.aggregationType
       );
+      calculation = isMarginKpiId(definition.id)
+        ? createImportedMarginCalculationDetails(definition, values, rawValue)
+        : createNumericCalculationDetails(definition, values, rawValue);
     }
 
     const formatted = formatKpiValue(rawValue, definition.format);
@@ -331,6 +689,7 @@ export function calculateKpisForRows(
       title: definition.title,
       value: rawValue,
       formatted,
+      calculation,
     });
   }
 
@@ -349,7 +708,7 @@ export function calculateAllKpis(data: DRPDisplayRow[]): KpisByAS[] {
   const results: KpisByAS[] = [];
 
   for (const [as, rows] of grouped) {
-    const kpis = calculateKpisForRows(rows);
+    const kpis = calculateKpisForRows(rows, { marginMode: "calculated" });
     results.push({
       as,
       kpis: Array.from(kpis.values()),
@@ -358,6 +717,39 @@ export function calculateAllKpis(data: DRPDisplayRow[]): KpisByAS[] {
 
   // Ordena por AS alfabeticamente
   results.sort((a, b) => a.as.localeCompare(b.as));
+
+  return results;
+}
+
+/**
+ * Dados agregados por Cargo
+ */
+export interface KpisByCargo {
+  cargo: string;
+  kpis: KpiValue[];
+}
+
+/**
+ * Calcula KPIs para todos os Cargos de um conjunto de dados
+ */
+export function calculateAllKpisByCargo(data: DRPDisplayRow[]): KpisByCargo[] {
+  if (data.length === 0) {
+    return [];
+  }
+
+  const grouped = groupRowsByCargo(data);
+  const results: KpisByCargo[] = [];
+
+  for (const [cargo, rows] of grouped) {
+    const kpis = calculateKpisForRows(rows, { marginMode: "calculated" });
+    results.push({
+      cargo,
+      kpis: Array.from(kpis.values()),
+    });
+  }
+
+  // Ordena por Cargo alfabeticamente
+  results.sort((a, b) => a.cargo.localeCompare(b.cargo));
 
   return results;
 }
@@ -425,6 +817,6 @@ export function calculateConsolidatedKpis(data: DRPDisplayRow[]): KpiValue[] {
     return [];
   }
 
-  const kpis = calculateKpisForRows(data);
+  const kpis = calculateKpisForRows(data, { marginMode: "calculated" });
   return Array.from(kpis.values());
 }

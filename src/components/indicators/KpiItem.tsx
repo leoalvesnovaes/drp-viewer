@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { isMarginMetric, getMarginStatus } from "../../utils/marginStatus";
+import type { KpiCalculationDetails as KpiCalculationDetailsData } from "../../utils/kpiCalculations";
+import { KpiCalculationDetails } from "./KpiCalculationDetails";
 import "./KpiItem.css";
 
 interface KpiItemProps {
@@ -7,9 +9,16 @@ interface KpiItemProps {
   value: string;
   kpiId?: string;
   rawValue?: number | null;
+  calculation?: KpiCalculationDetailsData;
 }
 
-export function KpiItem({ label, value, kpiId, rawValue }: KpiItemProps) {
+export function KpiItem({
+  label,
+  value,
+  kpiId,
+  rawValue,
+  calculation,
+}: KpiItemProps) {
   const marginClass = useMemo(() => {
     if (!kpiId || !isMarginMetric(kpiId)) {
       return "";
@@ -24,6 +33,7 @@ export function KpiItem({ label, value, kpiId, rawValue }: KpiItemProps) {
     <div className={classes}>
       <div className="kpi-item-label">{label}</div>
       <div className="kpi-item-value">{value}</div>
+      <KpiCalculationDetails details={calculation} />
     </div>
   );
 }

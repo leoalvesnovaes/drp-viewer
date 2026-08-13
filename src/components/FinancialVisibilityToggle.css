@@ -1,0 +1,56 @@
+.financial-visibility-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+
+.financial-visibility-controls-compact {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.financial-visibility-status {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.financial-visibility-button {
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-white);
+  color: var(--text-primary);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.financial-visibility-button:hover {
+  background: var(--bg-light);
+  border-color: var(--primary-color);
+}
+
+.financial-visibility-button.is-hidden {
+  background: var(--primary-light);
+  border-color: var(--primary-color);
+  color: var(--text-primary);
+}
+
+@media (max-width: 768px) {
+  .financial-visibility-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .financial-visibility-status {
+    text-align: center;
+  }
+
+  .financial-visibility-button {
+    width: 100%;
+  }
+}

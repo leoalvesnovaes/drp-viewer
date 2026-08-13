@@ -23,6 +23,7 @@ export function ASOverviewSection({ asId, kpis }: ASOverviewSectionProps) {
               value={kpi.formatted}
               kpiId={kpi.id}
               rawValue={typeof kpi.value === "number" ? kpi.value : null}
+              calculation={kpi.calculation}
             />
           </div>
         ))}

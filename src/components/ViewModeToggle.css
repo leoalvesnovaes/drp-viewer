@@ -1,0 +1,43 @@
+.view-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.view-mode-button {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-mode-button:hover {
+  background: var(--bg-light);
+  color: var(--text-primary);
+}
+
+.view-mode-button.active {
+  background: var(--primary-color);
+  color: var(--primary-dark);
+}
+
+@media (max-width: 768px) {
+  .view-mode-toggle {
+    width: 100%;
+  }
+
+  .view-mode-button {
+    flex: 1;
+    text-align: center;
+  }
+}

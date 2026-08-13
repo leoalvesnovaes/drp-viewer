@@ -1,20 +1,20 @@
 /* ===== Overall KPI Section ===== */
 .overall-kpi-section {
-  background: linear-gradient(135deg, #f5f7ff 0%, #faf9ff 100%);
-  border: 1px solid #e8e9f3;
-  border-radius: 12px;
-  padding: 2rem;
+  background: var(--bg-white);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   margin-bottom: 2.5rem;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.08);
 }
 
 .overall-kpi-header {
+  background: linear-gradient(135deg, #f0f4ff 0%, #faf8ff 100%);
+  border-bottom: 1px solid #e5e7eb;
+  padding: 1.5rem;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.75rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 2px solid rgba(102, 126, 234, 0.2);
+  align-items: flex-start;
 }
 
 .overall-kpi-title-group {
@@ -23,74 +23,109 @@
 
 .overall-kpi-title {
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--primary-color);
   margin: 0 0 0.5rem 0;
-  line-height: 1.3;
+  letter-spacing: -0.5px;
 }
 
 .overall-kpi-subtitle {
-  font-size: 0.95rem;
-  color: #667eea;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
   font-weight: 500;
   margin: 0;
-  opacity: 0.9;
 }
 
-/* ===== Overall KPI Grid ===== */
-.overall-kpi-grid-container {
-  width: 100%;
-}
-
-.overall-kpi-grid {
+/* ===== Overall KPI Table ===== */
+.overall-kpi-table {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1.25rem;
-  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.overall-kpi-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.overall-kpi-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #eef2ff;
+}
+
+.overall-kpi-row:last-child {
+  border-bottom: none;
+}
+
+.overall-kpi-row.has-calculation {
+  align-items: start;
+}
+
+.overall-kpi-label {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.overall-kpi-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.overall-kpi-row.margin-status-excelente {
+  background-color: rgba(34, 197, 94, 0.08);
+}
+
+.overall-kpi-row.margin-status-muito-bom {
+  background-color: rgba(14, 165, 233, 0.08);
+}
+
+.overall-kpi-row.margin-status-atenção {
+  background-color: rgba(245, 158, 11, 0.08);
+}
+
+.overall-kpi-row.margin-status-alerta {
+  background-color: rgba(236, 72, 153, 0.08);
+}
+
+.overall-kpi-row.margin-status-critico {
+  background-color: rgba(239, 68, 68, 0.08);
 }
 
 /* ===== Responsiveness ===== */
 @media (max-width: 1200px) {
-  .overall-kpi-grid {
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 1rem;
+  .overall-kpi-table {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 768px) {
-  .overall-kpi-section {
-    padding: 1.5rem;
-    margin-bottom: 2rem;
-  }
-
   .overall-kpi-header {
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
+    padding: 1.25rem;
   }
 
   .overall-kpi-title {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
   }
 
-  .overall-kpi-subtitle {
-    font-size: 0.9rem;
-  }
-
-  .overall-kpi-grid {
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 0.875rem;
+  .overall-kpi-table {
+    grid-template-columns: 1fr;
+    padding: 1rem;
   }
 }
 
 @media (max-width: 480px) {
-  .overall-kpi-section {
-    padding: 1rem;
-    margin-bottom: 1.5rem;
-  }
-
   .overall-kpi-header {
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
+    padding: 1rem;
   }
 
   .overall-kpi-title {
@@ -101,8 +136,20 @@
     font-size: 0.8rem;
   }
 
-  .overall-kpi-grid {
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  .overall-kpi-table {
+    padding: 0.75rem;
+  }
+
+  .overall-kpi-row {
     gap: 0.75rem;
+    padding: 0.5rem 0;
+  }
+
+  .overall-kpi-label {
+    font-size: 0.85rem;
+  }
+
+  .overall-kpi-value {
+    font-size: 0.9rem;
   }
 }
